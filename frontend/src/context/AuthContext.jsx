@@ -6,7 +6,8 @@ export const AuthContext = createContext({
   isAuthenticated : false,
   login: (user) => {},
   logout: () => {},
-  register: (user)=> {}
+  register: (user)=> {},
+  updateUser: (user)=> {}
 })
 
 export const useAuth = () => {
@@ -67,8 +68,12 @@ export const AuthProvider = ({children}) => {
     setIsAuthenticated(false)
   }
 
+  const updateUser = (userData) => {
+    setUser(userData)
+  }
+
   return (
-    <AuthContext.Provider value={{user, register, login, logout, isAuthenticated, loading }}>
+    <AuthContext.Provider value={{user, register, login, logout, isAuthenticated, loading, updateUser }}>
       {children}
     </AuthContext.Provider>
   )

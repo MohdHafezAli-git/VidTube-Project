@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Camera,
   ImagePlus,
@@ -11,15 +11,17 @@ import {
   Pencil
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { logoutUser } from "../services/authService";
+import { logoutUser, updateCoverImage } from "../services/authService";
 import { useNavigate } from "react-router-dom";
 
 const Profile = () => {
-  const {user, logout} = useAuth()
+  const {user, logout, updateUser} = useAuth()
   const [showLogoutModal, setShowLogoutModal] = useState(false)
   const [logoutLoading, setLogoutLoading] = useState(false)
   const [coverImage, setCoverImage] = useState(null)
+  const [isSavingCover, setIsSavingCover] = useState(false)
   const [coverImgPreview, setCoverImgPreview] = useState(null)
+  const [coverError, setCoverError] = useState("") 
   const navigate = useNavigate()
   const coverInputRef = useRef(null)
 
@@ -52,8 +54,40 @@ const Profile = () => {
   const handleCancelEditCover = () => {
     setCoverImage(null)
     setCoverImgPreview(null)
+    setCoverError("")
     coverInputRef.current.value = ""
   }
+
+  const handleSaveCoverImg = async() => {
+
+    setCoverError("")
+
+    if (!coverImage) return
+    setIsSavingCover(true)
+
+    const formData = new FormData()
+    formData.append("coverImage", coverImage)
+
+   try {
+    const updatedUser = await updateCoverImage(formData)
+    updateUser(updatedUser)
+    handleCancelEditCover()
+   } catch (error) {
+    setCoverError( "Something went wrong while upliading the cover image")
+    console.log("Error updating cover image", error);
+   }
+   finally{
+    setIsSavingCover(false)
+   }
+  }
+
+  useEffect(() => {
+    return () => {
+      if (coverImgPreview){
+        URL.revokeObjectURL(coverImgPreview)
+      }
+    }
+  }, [coverImgPreview])
 
   return (
     <div className="min-h-screen bg-black text-white px-4 md:px-8 py-8">
@@ -75,8 +109,8 @@ const Profile = () => {
 
           {/* Cover image */}
           <div className="relative h-40 md:h-56 bg-linear-to-br from-neutral-700 to-neutral-900">
-            {coverImgPreview && (
-              <img src={coverImgPreview} alt="Cover Image" className="absolute inset-0 w-full h-full object-cover"/>
+            {(coverImgPreview || user?.coverImage) && (
+              <img src={coverImgPreview || user?.coverImage} alt="Cover Image" className="absolute inset-0 w-full h-full object-cover"/>
             )}
 
             <input type="file" accept="image/*" onChange={handleFileSubmit} ref={coverInputRef} className="hidden" />
@@ -87,7 +121,6 @@ const Profile = () => {
             </button>
 
           </div>
-
           
 
           {/* Profile information */}
@@ -135,21 +168,33 @@ const Profile = () => {
         </div>
 
         <div className="flex items-center gap-3">
-            <button onClick={handleCancelEditCover} className="px-4 py-2 text-sm border border-neutral-700 rounded-lg hover:bg-neutral-800 transition cursor-pointer">
+            <button disabled= {isSavingCover} onClick={handleCancelEditCover} className="px-4 py-2 text-sm border border-neutral-700 rounded-lg hover:bg-neutral-800 transition cursor-pointer">
                 Cancel
             </button>
 
-            <button className="px-4 py-2 text-sm bg-white text-black font-medium rounded-lg hover:bg-neutral-200 transition cursor-pointer">
-                Save cover
+            <button disabled={isSavingCover} onClick={handleSaveCoverImg} className="px-4 py-2 text-sm bg-white text-black font-medium rounded-lg hover:bg-neutral-200 transition cursor-pointer">
+                {isSavingCover ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-neutral-400 border-t-black rounded-full animate-spin" />
+                  </>
+                ) : ("Save")}
             </button>
         </div>
 
     </div>
 )}
 
+ 
             </div>
           </div>
         </div>
+
+        {coverError && (
+          <p className="text-red-400 text-sm mt-2">
+            {coverError}
+          </p>
+        )}
+
 
         {/* Account settings */}
         <div className="mt-8">

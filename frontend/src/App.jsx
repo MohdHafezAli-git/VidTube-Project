@@ -16,6 +16,7 @@ import AuthLayout from './layout/AuthLayout'
 import Profile from './pages/Profile'
 import {AuthProvider} from './context/AuthContext'
 import ProtectedRoutes from "./layout/ProtectedRoutes"
+import GuestRoutes from './layout/GuestRoutes'
 
 
 
@@ -34,9 +35,11 @@ const App = () => {
           <Route path='/watch/:videoId' element= {<WatchVideo />} />
           <Route path='/upload' element= {<UploadVideo />} />
         </Route>
-        <Route element= {<AuthLayout />}>
-          <Route path='/login' element= {<Login />} />
-          <Route path='/register' element= {<Register />} />
+        <Route element={<GuestRoutes/>}>
+          <Route element= {<AuthLayout />}>
+            <Route path='/login' element= {<Login />} />
+            <Route path='/register' element= {<Register />} />
+          </Route>
         </Route>
         <Route element= {<ProtectedRoutes />}>
           <Route path='/profile' element= {<Profile />} />

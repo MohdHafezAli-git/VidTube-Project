@@ -321,7 +321,7 @@ const updateUserAvatar = asyncHandler(async(req, res) => {
 
     const avatar = await uploadOnCloudinary(avatarLocalPath)
 
-    if(!avatar.url){
+    if(!avatar?.url){
         throw new ApiError(500, "Something went wrong while uploading avatar")
     }
 
@@ -334,6 +334,10 @@ const updateUserAvatar = asyncHandler(async(req, res) => {
         },
         {new: true}
     ).select("-password -refreshToken")
+
+    if (!user){
+        throw new ApiError(404, "User not found")
+    }
 
     return res
       .status(200)
@@ -355,7 +359,7 @@ const updateUserCoverImage = asyncHandler(async(req, res) => {
 
     const coverImage = await uploadOnCloudinary(coverLocalpath)
 
-    if(!coverImage.url){
+    if(!coverImage?.url){
         throw new ApiError(500, "Something went wrong while uploading cover image")
     }
 
@@ -368,6 +372,10 @@ const updateUserCoverImage = asyncHandler(async(req, res) => {
         },
         {new : true}
     ).select("-refreshToken -password")
+
+    if (!user){
+        throw new ApiError(404, "User not found")
+    }
 
     return res
       .status(200)
