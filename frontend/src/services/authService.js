@@ -79,4 +79,19 @@ const updateCoverImage = async(formData) => {
     }
 }
 
-export {postUserDetails, loginUser, getCurrentUser, logoutUser, updateCoverImage}
+const updateAvatar = async(formData) => {
+    try {
+        const response = await axios.patch("http://localhost:8000/api/v1/users/avatar",
+            formData,
+            {
+                withCredentials: true
+            }
+        )
+        return response.data.data
+    } catch (error) {
+        console.log("Error fetching avatar", error);
+        throw error
+    }
+}
+
+export {postUserDetails, loginUser, getCurrentUser, logoutUser, updateCoverImage, updateAvatar}

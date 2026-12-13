@@ -75,7 +75,7 @@ function Header({onMenuClick}) {
           to={isAuthenticated ? "/profile" : "/login"}
           className="w-9 h-9 rounded-full bg-[#252525] border border-[#454545] flex items-center justify-center text-[#D4D4D4] hover:bg-[#353535] hover:text-white hover:border-[#666666] transition-all duration-200 cursor-pointer"
            >
-           <UserRound size={19} strokeWidth={1.8} />
+           {user?.avatar ? (<img src={user?.avatar} alt="Avatar image" className="w-full h-full rounded-full object-cover"/>) : (<UserRound size={19} strokeWidth={1.8} />) }
        </Link>
 
 

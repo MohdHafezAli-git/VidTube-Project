@@ -11,7 +11,7 @@ import {
   Pencil
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { logoutUser, updateCoverImage } from "../services/authService";
+import { logoutUser, updateAvatar, updateCoverImage } from "../services/authService";
 import { useNavigate } from "react-router-dom";
 
 const Profile = () => {
@@ -19,11 +19,16 @@ const Profile = () => {
   const [showLogoutModal, setShowLogoutModal] = useState(false)
   const [logoutLoading, setLogoutLoading] = useState(false)
   const [coverImage, setCoverImage] = useState(null)
+  const [avatar, setAvatar] = useState(null)
   const [isSavingCover, setIsSavingCover] = useState(false)
+  const [isSavingAvatar, setIsSavingAvatar] = useState(false)
   const [coverImgPreview, setCoverImgPreview] = useState(null)
+  const [avatarPreview, setAvatarPreview] = useState(null)
   const [coverError, setCoverError] = useState("") 
+  const [avatarError, setAvatarError] = useState("")
   const navigate = useNavigate()
   const coverInputRef = useRef(null)
+  const avatarInputRef = useRef(null)
 
   const handleLogout = async() => {
     setLogoutLoading(true)
@@ -51,11 +56,30 @@ const Profile = () => {
     setCoverImgPreview(preview);
   }
 
+  const handleAvatarFileSubmit = (e) => {
+    const file = e.target.files[0]
+
+    if (!file) return
+
+    setAvatar(file)
+
+    const preview = URL.createObjectURL(file)
+    setAvatarPreview(preview)
+
+  }
+
   const handleCancelEditCover = () => {
     setCoverImage(null)
     setCoverImgPreview(null)
     setCoverError("")
     coverInputRef.current.value = ""
+  }
+
+  const handleCancelEditAvatar = () => {
+    setAvatar(null)
+    setAvatarPreview(null)
+    setAvatarError("")
+    avatarInputRef.current.value= ""
   }
 
   const handleSaveCoverImg = async() => {
@@ -81,6 +105,28 @@ const Profile = () => {
    }
   }
 
+  const handleSaveAvatar = async() => {
+
+    setAvatarError("")
+
+    if (!avatar) return
+    setIsSavingAvatar(true)
+
+    const formData = new FormData()
+    formData.append("avatar", avatar)
+
+    try {
+      const updatedUser = await updateAvatar(formData)
+      updateUser(updatedUser)
+    } catch (error) {
+      setAvatarError("Something went wrong while upliading the avatar")
+      console.log("Error uploading avatar", error);
+    }
+    finally{
+      setIsSavingAvatar(false)
+    }
+  }
+
   useEffect(() => {
     return () => {
       if (coverImgPreview){
@@ -88,6 +134,14 @@ const Profile = () => {
       }
     }
   }, [coverImgPreview])
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreview){
+        URL.revokeObjectURL(avatarPreview)
+      }
+    }
+  }, [avatarPreview])
 
   return (
     <div className="min-h-screen bg-black text-white px-4 md:px-8 py-8">
@@ -130,14 +184,20 @@ const Profile = () => {
             <div className="relative w-28 h-28 -mt-14">
 
               <div className="w-full h-full rounded-full bg-neutral-800 border-4 border-[#111111] flex items-center justify-center">
-                <UserRound size={45} />
+                {(avatarPreview || user?.avatar) ? (
+                  <img src={avatarPreview || user?.avatar} alt="Avatar" className="absolute inset-0 w-full h-full object-cover rounded-full"/>
+                ) :  <UserRound size={45} />}
               </div>
 
-              <button className="absolute bottom-1 right-1 bg-neutral-700 hover:bg-neutral-600 p-2 rounded-full border-2 border-[#111111]">
+              <input type="file" accept="image/*" onChange={handleAvatarFileSubmit} ref={avatarInputRef} className="hidden" />
+
+              <button onClick={() => avatarInputRef.current.click()} className="absolute bottom-1 right-1 bg-neutral-700 hover:bg-neutral-600 p-2 rounded-full border-2 border-[#111111]">
                 <Camera size={16} />
               </button>
 
             </div>
+
+
 
             <div className="flex flex-wrap items-center justify-between gap-4 mt-4">
 
@@ -184,6 +244,36 @@ const Profile = () => {
     </div>
 )}
 
+
+              {avatar && (
+    <div className="flex items-center justify-between gap-3 px-6 py-4">
+
+        <div>
+            <p className="text-sm font-medium">
+                Unsaved changes
+            </p>
+            <p className="text-xs text-neutral-500 mt-1">
+                New avatar selected
+            </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+            <button disabled= {isSavingAvatar} onClick={handleCancelEditAvatar} className="px-4 py-2 text-sm border border-neutral-700 rounded-lg hover:bg-neutral-800 transition cursor-pointer">
+                Cancel
+            </button>
+
+            <button disabled={isSavingAvatar} onClick={handleSaveAvatar} className="px-4 py-2 text-sm bg-white text-black font-medium rounded-lg hover:bg-neutral-200 transition cursor-pointer">
+                {isSavingAvatar ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-neutral-400 border-t-black rounded-full animate-spin" />
+                  </>
+                ) : ("Save")}
+            </button>
+        </div>
+
+    </div>
+)}
+
  
             </div>
           </div>
@@ -192,6 +282,12 @@ const Profile = () => {
         {coverError && (
           <p className="text-red-400 text-sm mt-2">
             {coverError}
+          </p>
+        )}
+
+        {avatarError && (
+          <p className="text-red-400 text-sm mt-2">
+            {avatarError}
           </p>
         )}
 
